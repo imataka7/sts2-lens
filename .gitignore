@@ -36,8 +36,10 @@ bun-debug.log*
 # Personal play data (STS2 saves contain SteamID)
 data/raw-runs/
 data/cache/
+history
 
 # Drizzle/SQLite local
 *.db
 *.db-journal
 packages/server/.wrangler/
+
