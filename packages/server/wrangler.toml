@@ -6,11 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 [dev]
 port = 8787
 
-# D1 database binding (uncomment & fill after `wrangler d1 create sts2-lens`)
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "sts2-lens"
-# database_id = "<fill-in>"
+[[d1_databases]]
+binding = "DB"
+database_name = "sts2-lens"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "drizzle"
 
 # R2 bucket binding (uncomment after `wrangler r2 bucket create sts2-lens-runs`)
 # [[r2_buckets]]
