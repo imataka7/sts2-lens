@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build output
+dist/
+build/
+.wrangler/
+.output/
+
+# Environment / secrets
+.env
+.env.local
+.dev.vars
+*.local
+
+# Cloudflare
+.wrangler/
+wrangler.toml.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Personal play data (STS2 saves contain SteamID)
+data/raw-runs/
+data/cache/
+
+# Drizzle/SQLite local
+*.db
+*.db-journal
+packages/server/.wrangler/
