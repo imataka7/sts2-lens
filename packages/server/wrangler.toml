@@ -1,0 +1,21 @@
+name = "sts2-lens-server"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[dev]
+port = 8787
+
+# D1 database binding (uncomment & fill after `wrangler d1 create sts2-lens`)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "sts2-lens"
+# database_id = "<fill-in>"
+
+# R2 bucket binding (uncomment after `wrangler r2 bucket create sts2-lens-runs`)
+# [[r2_buckets]]
+# binding = "RUNS_BUCKET"
+# bucket_name = "sts2-lens-runs"
+
+[vars]
+ALLOWED_STEAM_IDS = "76561198043108171"

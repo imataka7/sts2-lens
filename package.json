@@ -1,0 +1,22 @@
+{
+  "name": "sts2-lens",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "dev": "bun run --filter @sts2-lens/server dev & bun run --filter @sts2-lens/web dev",
+    "dev:server": "bun run --filter @sts2-lens/server dev",
+    "dev:web": "bun run --filter @sts2-lens/web dev",
+    "build": "bun run --filter '*' build",
+    "typecheck": "tsc -b",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "ingest": "bun run --filter @sts2-lens/ingest import"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "typescript": "^5.6.3"
+  },
+  "packageManager": "bun@1.2.4"
+}
