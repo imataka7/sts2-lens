@@ -185,6 +185,7 @@ export type Relic = z.infer<typeof relicSchema>;
 export type MapPoint = z.infer<typeof mapPointSchema>;
 export type Room = z.infer<typeof roomSchema>;
 export type PlayerStats = z.infer<typeof playerStatsSchema>;
+export type { PlayerStats as PlayerStatsType };
 export type CardChoice = z.infer<typeof cardChoiceSchema>;
 export type CardTransform = z.infer<typeof cardTransformSchema>;
 export type CardEnchant = z.infer<typeof cardEnchantSchema>;

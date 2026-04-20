@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { type RunJson, runSchema } from '@sts2-lens/shared';
+import { type PlayerStats, type RunJson, runSchema } from '@sts2-lens/shared';
 
 /** 1つの .run を読み込んで Zod で検証 */
 export function parseRunFile(path: string): { run: RunJson; raw: string } {
@@ -38,7 +38,7 @@ export function normalizeRun(
   const eventChoicesOut: Record<string, unknown>[] = [];
 
   let ordinal = 0;
-  let finalStats = {
+  const finalStats = {
     currentHp: null as number | null,
     maxHp: null as number | null,
     currentGold: null as number | null,
@@ -51,7 +51,7 @@ export function normalizeRun(
       if (!pt) continue;
       ordinal++;
       const mapPointId = `${runId}_${ordinal}`;
-      const ps = pt.player_stats?.[0] ?? {};
+      const ps: Partial<PlayerStats> = pt.player_stats?.[0] ?? {};
 
       mapPoints.push({
         id: mapPointId,
@@ -128,12 +128,7 @@ export function normalizeRun(
         });
       };
       for (const c of ps.cards_gained ?? []) {
-        pushCardEvent(
-          'gained',
-          c.id,
-          c.current_upgrade_level,
-          c.enchantment?.id ?? null,
-        );
+        pushCardEvent('gained', c.id, c.current_upgrade_level, c.enchantment?.id ?? null);
       }
       for (const c of ps.cards_removed ?? []) {
         pushCardEvent('removed', c.id, c.current_upgrade_level, c.enchantment?.id ?? null);
@@ -161,12 +156,7 @@ export function normalizeRun(
         );
       }
       for (const e of ps.cards_enchanted ?? []) {
-        pushCardEvent(
-          'enchanted',
-          e.card.id,
-          e.card.current_upgrade_level,
-          e.enchantment,
-        );
+        pushCardEvent('enchanted', e.card.id, e.card.current_upgrade_level, e.enchantment);
       }
 
       // relic_events (choices + bought)
@@ -190,9 +180,8 @@ export function normalizeRun(
       for (const r of ps.bought_relics ?? []) {
         // bought_relics の形は不安定。id を抽出
         if (r && typeof r === 'object') {
-          const id = (r as { id?: string; choice?: string }).id ??
-            (r as { choice?: string }).choice ??
-            null;
+          const id =
+            (r as { id?: string; choice?: string }).id ?? (r as { choice?: string }).choice ?? null;
           if (id) pushRelicEvent(id, true, 'shop');
         } else if (typeof r === 'string') {
           pushRelicEvent(r, true, 'shop');
@@ -201,7 +190,12 @@ export function normalizeRun(
 
       // event_choices / rest_site_choices / ancient_choice をまとめて eventChoices に
       let ecIdx = 0;
-      const pushEventChoice = (type: string, key: string, wasChosen: boolean | null, payload: unknown) => {
+      const pushEventChoice = (
+        type: string,
+        key: string,
+        wasChosen: boolean | null,
+        payload: unknown,
+      ) => {
         ecIdx++;
         eventChoicesOut.push({
           id: `${mapPointId}_ec${ecIdx}`,
@@ -228,7 +222,10 @@ export function normalizeRun(
   }
 
   // final deck (count duplicates)
-  const deckMap = new Map<string, { cardId: string; upgradeLevel: number; enchantmentId: string | null; count: number }>();
+  const deckMap = new Map<
+    string,
+    { cardId: string; upgradeLevel: number; enchantmentId: string | null; count: number }
+  >();
   for (const c of player.deck) {
     const upgradeLevel = c.current_upgrade_level ?? 0;
     const enchantmentId = c.enchantment?.id ?? null;

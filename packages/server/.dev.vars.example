@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+JWT_SECRET=dev-only-change-this-to-random-string
+STEAM_API_KEY=
+# Comma-separated SteamID64 allowlist
+ALLOWED_STEAM_IDS=76561198043108171
+# Origin used for OpenID returnTo / CORS (no trailing slash)
+APP_ORIGIN=http://localhost:5173

@@ -122,14 +122,7 @@ const EVENT_CHOICE_COLUMNS = [
   'payload',
 ];
 
-const FINAL_DECK_COLUMNS = [
-  'id',
-  'run_id',
-  'card_id',
-  'upgrade_level',
-  'enchantment_id',
-  'count',
-];
+const FINAL_DECK_COLUMNS = ['id', 'run_id', 'card_id', 'upgrade_level', 'enchantment_id', 'count'];
 const FINAL_RELICS_COLUMNS = ['run_id', 'relic_id', 'floor_added_to_deck'];
 
 export function toSql(n: NormalizedRun): string {

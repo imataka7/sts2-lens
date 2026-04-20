@@ -69,27 +69,51 @@ bun dev
 
 ## データ取込
 
-1. Slay the Spire 2 のセーブから `.run` ファイルを `data/raw-runs/` に配置
+初期ブートストラップ(CLI 一括):
+
+1. Slay the Spire 2 のセーブから `.run` を `history/` 配下に配置
    - 例: `C:\Users\<name>\AppData\Roaming\SlayTheSpire2\steam\<steamId>\profile1\saves\history`
-2. `bun ingest` でローカル D1 へ取込
+2. `bun run --filter @sts2-lens/server migrate:local` — ローカル D1 スキーマ作成
+3. `bun run --filter @sts2-lens/ingest import` — 全 `.run` を正規化して D1 へ
 
-## デプロイ
+運用中(Web UI 経由):
 
-```bash
-# D1 と R2 を作成(初回のみ)
-wrangler d1 create sts2-lens
-wrangler r2 bucket create sts2-lens-runs
-# 返ってきた database_id を packages/server/wrangler.toml に記入
+- `/upload` ページから `.run` をドラッグ&ドロップで追加
+- 原本は R2(`{steamId}/{start_time}.run`)に、派生データは D1 に保存
+- パーサを更新した後は `POST /api/uploads/reparse` で R2 から全件再パース
 
-# マイグレーション適用
-bun run --filter @sts2-lens/server migrate:prod
+## デプロイ(Cloudflare)
 
-# デプロイ
-bun run --filter @sts2-lens/server deploy
-# Web (Pages)
-bun run --filter @sts2-lens/web build
-# wrangler pages deploy packages/web/dist
-```
+1. **D1 と R2 を作成**(初回のみ)
+   ```bash
+   cd packages/server
+   bun x wrangler d1 create sts2-lens
+   bun x wrangler r2 bucket create sts2-lens-runs
+   ```
+   返ってきた `database_id` を `packages/server/wrangler.toml` の
+   `[[d1_databases]].database_id` に貼り替え。
+
+2. **Secret 登録**(コマンド毎に値を聞かれる)
+   ```bash
+   bun x wrangler secret put JWT_SECRET         # ランダム 32 バイト推奨
+   bun x wrangler secret put STEAM_API_KEY       # 任意(プロフィール取得用)
+   bun x wrangler secret put ALLOWED_STEAM_IDS   # カンマ区切り SteamID64
+   bun x wrangler secret put APP_ORIGIN          # https://<pagesドメイン>
+   ```
+
+3. **マイグレーション + API デプロイ**
+   ```bash
+   bun run --filter @sts2-lens/server migrate:prod
+   bun run --filter @sts2-lens/server deploy
+   ```
+
+4. **Web (Pages) デプロイ**
+   ```bash
+   bun run --filter @sts2-lens/web build
+   bun x wrangler pages deploy packages/web/dist --project-name sts2-lens-web
+   ```
+   Pages Functions で `/api/*` を Workers にルーティングするか、もしくは
+   Pages 側のカスタム routes で `/api/*` と `/auth/*` を Worker に向ける。
 
 ## ライセンス
 

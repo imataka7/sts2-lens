@@ -58,7 +58,7 @@ async function main() {
   console.log(`Parsed: ${ok} OK / ${bad} failed`);
   if (bad > 0) {
     console.log('--- first 3 failures ---');
-    badDetails.slice(0, 3).forEach((d) => console.log(d));
+    for (const d of badDetails.slice(0, 3)) console.log(d);
   }
   if (ok === 0) {
     console.error('No files parsed successfully, aborting');

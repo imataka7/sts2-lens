@@ -3,6 +3,8 @@
 このリポジトリで作業する Claude への指針。プロジェクト概要・セットアップは @README.md、
 フェーズ計画は `/home/cuda2/.claude/plans/readme-md-claude-md-wild-haven.md` 参照。
 
+Phase 1〜6 実装済み、デプロイ前。残タスク = Cloudflare 本番 D1/R2 作成 + `wrangler deploy`。
+
 ## 要点
 
 - **モノレポ**(Bun workspaces): `packages/{shared,server,web,ingest}`
@@ -13,15 +15,16 @@
 ## コマンド
 
 ```bash
-bun dev                                                 # Web + API 同時起動
-bun run --filter @sts2-lens/server dev                  # Wrangler のみ(:8787)
-bun run --filter @sts2-lens/web dev                     # Vite のみ(:5173)
-bun ingest -- data/raw-runs/*.run                       # ローカル D1 取込
-bun run --filter @sts2-lens/server migrate:local        # D1 マイグレーション
-wrangler d1 execute DB --local --command "SELECT ..."   # ローカル D1 に生 SQL
-bun typecheck                                           # 全パッケージ tsc
-bun lint                                                # Biome check
-bun format                                              # Biome format
+bun dev                                                      # Web + API 同時起動
+bun run --filter @sts2-lens/server dev                       # Wrangler のみ(:8787)
+bun run --filter @sts2-lens/web dev                          # Vite のみ(:5173)
+bun run --filter @sts2-lens/ingest import                    # ローカル D1 に history/ を取込
+bun run --filter @sts2-lens/server migrate:local             # D1 マイグレーション(ローカル)
+bun x --cwd packages/server drizzle-kit generate --name foo  # スキーマ変更後の新マイグレ生成
+bun x --cwd packages/server wrangler d1 execute DB --local --command "SELECT ..."
+bun typecheck                                                # 全パッケージ tsc
+bun lint                                                     # Biome check
+bun format                                                   # Biome format
 ```
 
 ## コーディング規約
@@ -52,6 +55,13 @@ bun format                                              # Biome format
 
 ## データ取扱い
 
-- `data/raw-runs/` は SteamID を含むため **コミット禁止**(`.gitignore` 済み)
+- `history/` は SteamID 由来のプレイ履歴。**コミット禁止**(`.gitignore` 済み)
 - `.dev.vars` は絶対にコミットしない(JWT_SECRET、STEAM_API_KEY)
 - 本番 secret は `wrangler secret put` で登録
+
+## D1 パラメータ上限の罠
+
+D1 は 1 ステートメントあたり 100 bound parameters まで。
+Drizzle の `insert().values([...])` を大量行で呼ぶと "too many SQL variables" で失敗する。
+`packages/server/src/routes/uploads.ts` の `insertBatched` を参考に
+カラム数に応じたバッチ分割(90/columns)を必ず行う。

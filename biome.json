@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "ignore": ["dist", "node_modules", ".wrangler", "data/raw-runs", "drizzle"]
+    "ignore": [
+      "dist",
+      "node_modules",
+      ".wrangler",
+      "data/raw-runs",
+      "history",
+      "drizzle",
+      "packages/web/src/routeTree.gen.ts"
+    ]
   },
   "organizeImports": { "enabled": true },
   "linter": {

@@ -43,3 +43,6 @@ history
 *.db-journal
 packages/server/.wrangler/
 
+# TypeScript incremental build cache
+*.tsbuildinfo
+
